@@ -6,7 +6,8 @@ using MaybeResults;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.Articles.Core.Entities.Article;
-using snowcoreBlog.Backend.Infrastructure;
+using snowcoreBlog.Backend.Articles.Steps.Articles.Shared;
+using snowcoreBlog.Backend.Infrastructure.Utilities;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
 using snowcoreBlog.PublicApi.Extensions;
@@ -37,10 +38,11 @@ public class SearchArticlesEndpoint : EndpointWithoutRequest<ApiResponse?>
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        var search = Query<string?>("search");
-        var tag = Query<string?>("tag");
-        var page = Math.Max(1, Query<int?>("page") ?? 1);
-        var pageSize = Math.Clamp(Query<int?>("pageSize") ?? 25, 1, 100);
+        var search = Query<string?>("search", isRequired: false);
+        var tag = Query<string?>("tag", isRequired: false);
+        var reviewStatus = Query<string?>("reviewStatus", isRequired: false);
+        var page = Math.Max(1, Query<int?>("page", isRequired: false) ?? 1);
+        var pageSize = Math.Clamp(Query<int?>("pageSize", isRequired: false) ?? 25, 1, 100);
 
         var query = QuerySession.Query<ArticleEntity>().AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))
@@ -55,6 +57,22 @@ public class SearchArticlesEndpoint : EndpointWithoutRequest<ApiResponse?>
             var tagTerm = tag.Trim();
             query = query.Where(x => x.Tags.Contains(tagTerm));
         }
+        if (!string.IsNullOrWhiteSpace(reviewStatus))
+        {
+            if (!Enum.TryParse<ArticleReviewStatusDto>(reviewStatus.Trim(), ignoreCase: true, out var parsedStatus))
+            {
+                await Send.ResponseAsync(
+                    ErrorResponseUtilities.ApiResponseWithErrors(
+                        [$"Unknown review status '{reviewStatus}'."],
+                        (int)HttpStatusCode.BadRequest),
+                    (int)HttpStatusCode.BadRequest,
+                    ct);
+                return;
+            }
+
+            var entityStatus = ArticleStatusMapper.ToEntity(parsedStatus);
+            query = query.Where(x => x.ReviewStatus == entityStatus);
+        }
 
         var items = await query
             .OrderBy(x => x.Title)
@@ -63,17 +81,7 @@ public class SearchArticlesEndpoint : EndpointWithoutRequest<ApiResponse?>
             .ToListAsync(ct);
 
         var result = Maybe.Create(items
-            .Select(static e => new ArticleAdminDto
-            {
-                Id = e.Id,
-                Title = e.Title,
-                Slug = e.Slug,
-                Tags = e.Tags,
-                Category = e.Category,
-                CoverImageUrl = e.CoverImageUrl,
-                LatestSnapshotId = e.LatestSnapshotId,
-                PublishedAt = e.PublishedAt,
-            })
+            .Select(static e => ArticleStatusMapper.ToAdminDto(e))
             .ToList());
 
         await Send.ResponseAsync(

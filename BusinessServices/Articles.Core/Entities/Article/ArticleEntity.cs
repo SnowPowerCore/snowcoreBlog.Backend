@@ -16,6 +16,15 @@ public record ArticleEntity : BaseEntity
 
     public DateTimeOffset? PublishedAt { get; init; }
 
+    // Review workflow state (author submission → admin decision).
+    public ArticleReviewStatus ReviewStatus { get; init; } = ArticleReviewStatus.Draft;
+
+    // Admin decision note (rejection reason / approval note) shown to the author.
+    public string? ReviewComment { get; init; }
+
+    // When the author last submitted this article for review.
+    public DateTimeOffset? SubmittedForReviewAt { get; init; }
+
     public string[] Tags { get; init; } = [];
     
     public string? CoverImageUrl { get; init; }

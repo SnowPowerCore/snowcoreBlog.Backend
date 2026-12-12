@@ -25,6 +25,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="ConfigureAwait.Fody" />
+    <PackageReference Include="MassTransit.RabbitMQ" />
     <PackageReference Include="Marten" />
     <PackageReference Include="Marten.SourceGenerator" PrivateAssets="all" />
     <PackageReference Include="Ixnas.AltchaNet" />
@@ -35,6 +36,7 @@
     <PackageReference Include="snowcoreBlog.ServiceDefaults" />
     <PackageReference Include="snowcoreBlog.PublicApi" />
     <PackageReference Include="snowcoreBlog.Backend.Infrastructure" />
+    <PackageReference Include="snowcoreBlog.Backend.Push.Core" />
     <PackageReference Include="snowcoreBlog.ApplicationLaunch.Implementations" />
     <PackageReference Include="Riok.Mapperly">
       <ExcludeAssets>runtime</ExcludeAssets>

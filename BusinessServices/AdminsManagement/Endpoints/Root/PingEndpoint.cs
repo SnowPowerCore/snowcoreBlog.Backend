@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Mime;
 using FastEndpoints;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.Constants;
 
 namespace snowcoreBlog.Backend.AdminsManagement.Endpoints.Root;

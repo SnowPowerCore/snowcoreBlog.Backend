@@ -32,9 +32,16 @@ public class ArticlesApplicationLaunchService(IServiceProvider serviceProvider) 
                 if (snapshots.Length == 0)
                     continue;
 
-                // Ensure article.LatestSnapshotId references the NEWEST snapshot we are inserting
+                // Ensure article.LatestSnapshotId references the NEWEST snapshot we are inserting.
+                // Seeded articles are approved+published (public content).
                 var latest = snapshots[^1];
-                var entityToInsert = article with { LatestSnapshotId = latest.Id };
+                var entityToInsert = article with
+                {
+                    LatestSnapshotId = latest.Id,
+                    ReviewStatus = article.PublishedAt is not null
+                        ? Core.Entities.Article.ArticleReviewStatus.Approved
+                        : article.ReviewStatus
+                };
 
                 try
                 {

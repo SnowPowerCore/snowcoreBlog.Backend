@@ -19,6 +19,7 @@ public static class CoreServicesConfigurationExtensions
         services.AddScoped<PersistDocumentContentStep>();
         services.AddScoped<CreateDocumentEntityStep>();
         services.AddScoped<PublishDocumentUploadedStep>();
+        services.AddScoped<CreateDocumentShortUrlStep>();
         services.AddScoped<BuildUploadDocumentResultStep>();
 
         return services;

@@ -5,7 +5,6 @@ using snowcoreBlog.Backend.Articles.Constants;
 using snowcoreBlog.Backend.Articles.Context;
 using snowcoreBlog.Backend.Articles.Delegates;
 using snowcoreBlog.Backend.Articles.Interfaces.Repositories.Marten;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using StackExchange.Redis;
 

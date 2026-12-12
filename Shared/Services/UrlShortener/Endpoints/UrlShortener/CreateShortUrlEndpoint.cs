@@ -3,7 +3,6 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using MinimalStepifiedSystem.Attributes;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.Backend.UrlShortener.Context;
 using snowcoreBlog.Backend.UrlShortener.Delegates;
 using snowcoreBlog.Backend.UrlShortener.Steps.Create;
@@ -19,6 +18,7 @@ public class CreateShortUrlEndpoint : Endpoint<CreateShortUrlRequest, ApiRespons
 
     [StepifiedProcess(Steps = [
         typeof(ValidateOriginalUrlStep),
+        typeof(ResolveExistingMappingStep),
         typeof(GenerateCodeStep),
         typeof(PersistUrlMappingStep),
         typeof(BuildCreateShortUrlResultStep)

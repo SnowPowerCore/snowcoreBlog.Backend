@@ -10,6 +10,11 @@ public class UrlMappingRepository(IDocumentSession session) : BaseMartenReposito
     public Task<UrlMappingEntity?> GetByCodeAsync(string code, CancellationToken ct = default) =>
         session.Query<UrlMappingEntity>().Where(x => x.Code == code).FirstOrDefaultAsync(ct);
 
+    public Task<UrlMappingEntity?> GetActiveByOriginalUrlAsync(string originalUrl, CancellationToken ct = default) =>
+        session.Query<UrlMappingEntity>()
+            .Where(x => x.OriginalUrl == originalUrl && x.IsActive)
+            .FirstOrDefaultAsync(ct);
+
     public async Task RecordClickAsync(ClickEventEntity ev, CancellationToken ct = default)
     {
         session.Store(ev);

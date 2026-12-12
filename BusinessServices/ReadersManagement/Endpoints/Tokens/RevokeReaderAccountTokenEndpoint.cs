@@ -5,9 +5,10 @@ using FastEndpoints;
 using MaybeResults;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using snowcoreBlog.Backend.Shared.Core.Constants;
+using snowcoreBlog.Backend.Shared.Core.Tokens;
 using snowcoreBlog.Backend.Infrastructure;
-using snowcoreBlog.Backend.ReadersManagement.Constants;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
 using snowcoreBlog.PublicApi.Extensions;
@@ -24,6 +25,7 @@ namespace snowcoreBlog.Backend.ReadersManagement.Endpoints.Tokens;
 /// The antiforgery check is enabled because this is a state-changing action.
 /// </summary>
 public class RevokeReaderAccountTokenEndpoint(IHttpContextAccessor httpContextAccessor,
+                                             TokenRevocationRegistry tokenRevocationRegistry,
                                              IConnectionMultiplexer redis) : EndpointWithoutRequest<ApiResponse?>
 {
     public required IOptions<JsonOptions> JsonOptions { get; set; }
@@ -65,7 +67,32 @@ public class RevokeReaderAccountTokenEndpoint(IHttpContextAccessor httpContextAc
                 }
             }
         }
-
+        // Revoke the live access token as well: parse the jti out of the
+        // access cookie WITHOUT validating it (the gateway enforces signature
+        // and lifetime; here we only need the identifier to place the
+        // revocation marker). Malformed/absent cookies simply skip this step.
+        if (context?.Request.Cookies.TryGetValue(AuthCookieConstants.UserAccessTokenCookieName, out var accessToken) == true &&
+            !string.IsNullOrWhiteSpace(accessToken))
+        {
+            try
+            {
+                var parsed = new JsonWebTokenHandler().ReadToken(accessToken) as JsonWebToken;
+                if (parsed is not default(JsonWebToken) &&
+                    parsed.TryGetPayloadValue(JwtRegisteredClaimNames.Jti, out string? tokenId) &&
+                    !string.IsNullOrWhiteSpace(tokenId))
+                {
+                    await tokenRevocationRegistry.RevokeAsync(tokenId, ct);
+                }
+            }
+            catch (ArgumentException)
+            {
+                // Not a parseable JWT (legacy cookie format) — nothing to revoke.
+            }
+            catch (JsonException)
+            {
+                // Same as above: the cookie never came from the token mint.
+            }
+        }
         // Always expire both cookies, even when no refresh cookie was present вЂ”
         // the browser pair must never survive a sign-out attempt. Also expire
         // the BitzArt.Blazor.Auth-named cookies: when sign-in completed through

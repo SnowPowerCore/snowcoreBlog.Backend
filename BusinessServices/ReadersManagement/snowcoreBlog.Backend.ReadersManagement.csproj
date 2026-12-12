@@ -44,6 +44,7 @@
     <PackageReference Include="snowcoreBlog.Backend.IAM.Core" />
     <PackageReference Include="snowcoreBlog.Backend.AspireYarpGateway.Core" />
     <PackageReference Include="snowcoreBlog.Backend.Email.Core" />
+    <PackageReference Include="snowcoreBlog.Backend.Push.Core" />
     <PackageReference Include="snowcoreBlog.ServiceDefaults" />
     <PackageReference Include="snowcoreBlog.Backend.Infrastructure" />
     <PackageReference Include="snowcoreBlog.PublicApi" />

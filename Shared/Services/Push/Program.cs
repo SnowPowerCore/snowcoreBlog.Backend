@@ -9,7 +9,7 @@ builder.UseHostingConfiguration();
 builder.UseServiceDefaultsConfiguration();
 
 // Ntfy configuration
-builder.Services.AddNtfyConfiguration();
+builder.Services.AddNtfyConfiguration(builder.Configuration);
 
 // MassTransit configuration
 builder.Services.AddMassTransitConfiguration(

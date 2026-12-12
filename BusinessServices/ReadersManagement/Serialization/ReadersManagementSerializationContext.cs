@@ -169,6 +169,17 @@ namespace snowcoreBlog.Backend.ReadersManagement;
 [JsonSerializable(typeof(PublicApi.Utilities.DataResult.DataResult<Guid>))]
 [JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.NickNameAvailability))]
 [JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.AuthorDisplayNameAvailability))]
+[JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.ReaderNtfyTopicDto))]
+[JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.SetReaderNtfyTopicDto))]
+[JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.SendReaderTestPushDto))]
+[JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.ReaderProfileDto))]
+[JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.UpdateReaderProfileDto))]
+// Cross-service push contracts (snowcoreBlog.Backend.Push.Core): this service
+// publishes SendGenericPush; the Push worker consumes it.
+[JsonSerializable(typeof(Push.Core.Contracts.SendGenericPush))]
+[JsonSerializable(typeof(Push.Core.Contracts.NotificationAction))]
+[JsonSerializable(typeof(Push.Core.Contracts.NotificationAttachment))]
+[JsonSerializable(typeof(Push.Core.Contracts.NotificationPriority))]
 [JsonSourceGenerationOptions(
     JsonSerializerDefaults.Web,
     UseStringEnumConverter = true,

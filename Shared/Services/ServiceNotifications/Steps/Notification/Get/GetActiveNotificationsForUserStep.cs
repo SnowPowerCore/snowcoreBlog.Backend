@@ -4,7 +4,6 @@ using MassTransit;
 using MaybeResults;
 using MinimalStepifiedSystem.Interfaces;
 using snowcoreBlog.Backend.Shared.Core.Constants;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.Backend.ServiceNotifications.Context;
 using snowcoreBlog.Backend.ServiceNotifications.Delegates;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;

@@ -4,7 +4,6 @@ using snowcoreBlog.Backend.AuthorsManagement.CompiledQueries.Marten;
 using snowcoreBlog.Backend.AuthorsManagement.Interfaces.Repositories.Marten;
 using snowcoreBlog.Backend.AuthorsManagement.Repositories.Marten;
 using snowcoreBlog.Backend.AuthorsManagement.Core.Entities.Author;
-using snowcoreBlog.Backend.Infrastructure;
 
 namespace snowcoreBlog.Backend.AuthorsManagement.Extensions.Startup;
 

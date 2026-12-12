@@ -1,4 +1,4 @@
-# Packs the snowcoreBlog backend shared packages into the local NuGet feed consumed
+﻿# Packs the snowcoreBlog backend shared packages into the local NuGet feed consumed
 # via ..\..\local-nuget-feed (registered in the parent repo's nuget.config):
 #
 # Kernel / infrastructure layer:
@@ -12,6 +12,7 @@
 # microservice only PROJECT-references its own <Service>.Core):
 #   snowcoreBlog.Backend.IAM.Core
 #   snowcoreBlog.Backend.Email.Core
+#   snowcoreBlog.Backend.Push.Core
 #   snowcoreBlog.Backend.AspireYarpGateway.Core
 #
 # Usage:
@@ -23,7 +24,7 @@
 # Run this after changing any of the packed projects, then restore/build consumers.
 
 param(
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.2.9',
     # Packages must be built Release; Debug builds are never published to the feed.
     [ValidateSet('Release', 'Debug')]
     [string]$Configuration = 'Release'
@@ -42,6 +43,8 @@ $projects = @(
     'snowcoreBlog.Universal\PublicApi\snowcoreBlog.PublicApi.csproj',
     'Shared\IAM.Core\snowcoreBlog.Backend.IAM.Core.csproj',
     'Shared\Email.Core\snowcoreBlog.Backend.Email.Core.csproj',
+    'Shared\Push.Core\snowcoreBlog.Backend.Push.Core.csproj',
+    'Shared\UrlShortener.Core\snowcoreBlog.Backend.UrlShortener.Core.csproj',
     'Shared\AspireYarpGateway.Core\snowcoreBlog.Backend.AspireYarpGateway.Core.csproj',
     'snowcoreBlog.Universal\ServiceDefaults\snowcoreBlog.ServiceDefaults.csproj',
     'snowcoreBlog.Universal\UniversalModules\ApplicationLaunch\snowcoreBlog.ApplicationLaunch.csproj',

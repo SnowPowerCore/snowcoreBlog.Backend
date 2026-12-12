@@ -30,6 +30,7 @@ public class ArticleRepository(IQuerySession querySession, IDocumentSession docS
     public async Task<List<(ArticleEntity Article, ArticleSnapshotEntity? Snapshot)>> GetLatestArticlesWithSnapshotsAsync(int count, CancellationToken ct = default)
     {
         var articles = await querySession.Query<ArticleEntity>()
+            .Where(x => x.PublishedAt != null)
             .OrderByDescending(x => x.PublishedAt)
             .Take(count)
             .ToListAsync(ct);
@@ -54,12 +55,31 @@ public class ArticleRepository(IQuerySession querySession, IDocumentSession docS
     public async Task<(ArticleEntity Article, ArticleSnapshotEntity? Snapshot)?> GetBySlugWithLatestSnapshotAsync(string slug, CancellationToken ct = default)
     {
         var article = await querySession.Query<ArticleEntity>()
-            .FirstOrDefaultAsync(x => x.Slug == slug, ct);
+            .FirstOrDefaultAsync(x => x.Slug == slug && x.PublishedAt != null, ct);
 
         if (article is default(ArticleEntity))
             return null;
 
         var snapshot = await GetLatestSnapshotAsync(article.Id, ct);
         return (article, snapshot);
+    }
+
+    public Task<ArticleEntity?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
+        querySession.LoadAsync<ArticleEntity>(id, ct);
+
+    public async Task<List<ArticleEntity>> GetByAuthorAsync(Guid authorUserId, CancellationToken ct = default)
+    {
+        var results = await querySession.Query<ArticleEntity>()
+            .Where(x => x.AuthorUserIds.Contains(authorUserId))
+            .OrderByDescending(x => x.SubmittedForReviewAt)
+            .ThenByDescending(x => x.PublishedAt)
+            .ToListAsync(ct);
+        return results.ToList();
+    }
+
+    public async Task UpdateAsync(ArticleEntity entity, CancellationToken ct = default)
+    {
+        docSession.Store(entity);
+        await docSession.SaveChangesAsync(ct);
     }
 }

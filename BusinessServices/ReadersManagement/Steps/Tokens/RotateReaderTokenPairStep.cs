@@ -6,12 +6,12 @@ using MinimalStepifiedSystem.Interfaces;
 using snowcoreBlog.Backend.AspireYarpGateway.Core.Contracts;
 using snowcoreBlog.Backend.Shared.Core.Constants;
 using snowcoreBlog.Backend.Infrastructure;
-using snowcoreBlog.Backend.ReadersManagement.Constants;
 using snowcoreBlog.Backend.ReadersManagement.Context;
 using snowcoreBlog.Backend.ReadersManagement.Delegates;
 using snowcoreBlog.Backend.ReadersManagement.Extensions;
 using snowcoreBlog.Backend.ReadersManagement.Options;
 using snowcoreBlog.Backend.ReadersManagement.Services;
+using snowcoreBlog.Backend.Shared.Core.Tokens;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Utilities.DataResult;
 using StackExchange.Redis;
@@ -23,6 +23,7 @@ public sealed class RotateReaderTokenPairStep(
     IRequestClient<GetUserTokenPairWithPayload> requestClient,
     IOptions<ReaderAccountTokenRequirementOptions> tokenReqOpts,
     ReaderAccountTokenPairIssuer tokenPairIssuer,
+    TokenRevocationRegistry tokenRevocationRegistry,
     IConnectionMultiplexer redis) : IStep<RefreshReaderJwtPairDelegate, RefreshReaderJwtPairContext, IMaybe<RefreshReaderAccountTokenResultDto>>
 {
     public async Task<IMaybe<RefreshReaderAccountTokenResultDto>> InvokeAsync(
@@ -89,7 +90,13 @@ public sealed class RotateReaderTokenPairStep(
 
         await db.StringSetAsync(newRecordKey, JsonSerializer.Serialize(newRecord, InfrastructureSerializationContext.Default.ReaderRefreshTokenRecord), expiry: ttl);
         await db.StringSetAsync(userCurrentKey, newPair.RefreshToken, expiry: ttl);
-
+        // Track the freshly minted access token (jti only) so rotation does
+        // not leave an untracked, unrevocable token behind.
+        if (!string.IsNullOrWhiteSpace(newPair.AccessTokenId))
+        {
+            await tokenRevocationRegistry.RegisterAsync(TokenKind.Reader, record.UserId,
+                newPair.AccessTokenId, newPair.AccessTokenExpiresAt, token);
+        }
         // Set cookies on response.
         var currentCookies = httpContextAccessor.HttpContext?.Response.Cookies;
         currentCookies?.Append(AuthCookieConstants.UserAccessTokenCookieName, newPair.AccessToken,

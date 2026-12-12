@@ -6,7 +6,6 @@ using snowcoreBlog.Backend.Articles.Interfaces.Repositories.Marten;
 using snowcoreBlog.Backend.Articles.Repositories.Marten;
 using snowcoreBlog.Backend.Articles.Core.Entities.Article;
 using snowcoreBlog.Backend.Gateway.Middleware.Middleware;
-using snowcoreBlog.Backend.Infrastructure;
 
 namespace snowcoreBlog.Backend.Articles.Extensions.Startup;
 

@@ -26,11 +26,9 @@ using snowcoreBlog.Backend.AspireYarpGateway.Options;
 using snowcoreBlog.Backend.AspireYarpGateway.Validation;
 using snowcoreBlog.Backend.Gateway.Middleware.Extensions;
 using snowcoreBlog.Backend.Infrastructure.Extensions;
-using snowcoreBlog.PublicApi.Utilities.Dictionary;
 using snowcoreBlog.ServiceDefaults.Extensions;
 using TickerQ.Dashboard.DependencyInjection;
 using TickerQ.DependencyInjection;
-using Yarp.ReverseProxy.Configuration;
 
 using snowcoreBlog.Backend.AspireYarpGateway;
 

@@ -8,7 +8,6 @@ using snowcoreBlog.Backend.AdminsManagement.Constants;
 using snowcoreBlog.Backend.AdminsManagement.ErrorResults;
 using snowcoreBlog.Backend.AdminsManagement.Interfaces.Repositories.Marten;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.Constants;
 using snowcoreBlog.PublicApi.Extensions;
 using snowcoreBlog.PublicApi.Utilities.Api;
@@ -18,11 +17,9 @@ namespace snowcoreBlog.Backend.AdminsManagement.Endpoints.Invites;
 /// <summary>
 /// Admin: revokes (soft-deletes) a pending invite.
 /// </summary>
-public class RevokeAdminInviteEndpoint : EndpointWithoutRequest<ApiResponse?>
+public class RevokeAdminInviteEndpoint(IAdminInviteRepository inviteRepository) : EndpointWithoutRequest<ApiResponse?>
 {
     public required IOptions<JsonOptions> JsonOptions { get; set; }
-
-    protected IAdminInviteRepository InviteRepository { get; } = default!;
 
     public override void Configure()
     {
@@ -41,7 +38,7 @@ public class RevokeAdminInviteEndpoint : EndpointWithoutRequest<ApiResponse?>
     {
         IMaybe<RevokeAdminInviteResultDto> result;
         var id = Route<Guid>("id");
-        var invite = await InviteRepository.GetByIdAsync(id, ct);
+        var invite = await inviteRepository.GetByIdAsync(id, ct);
 
         if (invite is default(Core.Entities.Admin.AdminInviteEntity))
         {
@@ -50,7 +47,7 @@ public class RevokeAdminInviteEndpoint : EndpointWithoutRequest<ApiResponse?>
         }
         else
         {
-            await InviteRepository.RemoveAsync(invite, token: ct);
+            await inviteRepository.RemoveAsync(invite, token: ct);
             result = Maybe.Create(new RevokeAdminInviteResultDto());
         }
 

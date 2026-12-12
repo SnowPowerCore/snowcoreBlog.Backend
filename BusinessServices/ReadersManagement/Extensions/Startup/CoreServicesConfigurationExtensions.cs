@@ -1,6 +1,7 @@
 ﻿using Ixnas.AltchaNet;
 using Microsoft.IdentityModel.JsonWebTokens;
 using snowcoreBlog.Backend.Shared.Core.Interfaces.Services;
+using snowcoreBlog.Backend.Shared.Core.Tokens;
 using snowcoreBlog.Backend.Gateway.Middleware.Middleware;
 using snowcoreBlog.Backend.Infrastructure.Services;
 using snowcoreBlog.Backend.Infrastructure.Stores;
@@ -24,6 +25,7 @@ public static class CoreServicesConfigurationExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<IHasher, Argon2Hasher>();
         services.AddScoped<JsonWebTokenHandler>();
+        services.AddSingleton<TokenRevocationRegistry>();
         services.AddScoped<UserCookieJsonWebTokenMiddleware>();
 
         // Steps
@@ -63,6 +65,12 @@ public static class CoreServicesConfigurationExtensions
         services.AddScoped<Steps.Tokens.UseRefreshTokenLockStep>();
         services.AddScoped<Steps.Tokens.ValidateRefreshTokenRecordStep>();
         services.AddScoped<Steps.Tokens.RotateReaderTokenPairStep>();
+
+        // Profile editing (shared by the self-service and admin surfaces)
+        services.AddScoped<Steps.ReaderAccount.Profile.ResolveReaderForProfileUpdateStep>();
+        services.AddScoped<Steps.ReaderAccount.Profile.ValidateNickNameChangeAllowedStep>();
+        services.AddScoped<Steps.ReaderAccount.Profile.ValidateUpdatedNickNameNotTakenStep>();
+        services.AddScoped<Steps.ReaderAccount.Profile.UpdateReaderProfileStep>();
 
         return services;
     }

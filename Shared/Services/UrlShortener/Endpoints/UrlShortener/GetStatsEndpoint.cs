@@ -17,11 +17,9 @@ namespace snowcoreBlog.Backend.UrlShortener.Endpoints.UrlShortener;
 /// Admin: returns click statistics for a short URL. Short and stable by
 /// design, so it consumes the repository directly (non-stepified).
 /// </summary>
-public class GetStatsEndpoint : EndpointWithoutRequest<ApiResponse?>
+public class GetStatsEndpoint(IUrlMappingRepository urlMappingRepository) : EndpointWithoutRequest<ApiResponse?>
 {
     public required IOptions<JsonOptions> JsonOptions { get; set; }
-
-    protected IUrlMappingRepository UrlMappingRepository { get; } = default!;
 
     public override void Configure()
     {
@@ -34,7 +32,7 @@ public class GetStatsEndpoint : EndpointWithoutRequest<ApiResponse?>
         var code = Route<string>("code") ?? string.Empty;
         IMaybe<ShortUrlStatsDto> result;
 
-        var mapping = await UrlMappingRepository.GetByCodeAsync(code, ct);
+        var mapping = await urlMappingRepository.GetByCodeAsync(code, ct);
         if (mapping is default(UrlMappingEntity))
         {
             result = ShortUrlNotFoundError<ShortUrlStatsDto>.Create(
@@ -47,7 +45,7 @@ public class GetStatsEndpoint : EndpointWithoutRequest<ApiResponse?>
                 : DateTime.UtcNow.AddYears(-1);
 
             var dto = mapping.ToStatsDto();
-            dto.ClicksInWindow = await UrlMappingRepository.CountClicksInWindowAsync(mapping.Id, since, ct);
+            dto.ClicksInWindow = await urlMappingRepository.CountClicksInWindowAsync(mapping.Id, since, ct);
 
             result = Maybe.Create(dto);
         }

@@ -1,7 +1,6 @@
 using Marten;
 using Marten.Services;
 using snowcoreBlog.Backend.AdminsManagement.Core.Entities.Admin;
-using snowcoreBlog.Backend.Infrastructure;
 
 namespace snowcoreBlog.Backend.AdminsManagement.Extensions.Startup;
 

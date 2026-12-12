@@ -25,6 +25,9 @@ namespace snowcoreBlog.Backend.Documents;
 [JsonSerializable(typeof(List<PublicApi.BusinessObjects.Dto.DocumentAdminDto>))]
 [JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.DocumentStatusDto))]
 [JsonSerializable(typeof(Core.Contracts.DocumentUploaded))]
+[JsonSerializable(typeof(UrlShortener.Core.Contracts.EnsureShortUrl))]
+[JsonSerializable(typeof(UrlShortener.Core.Contracts.EnsureShortUrlResult))]
+[JsonSerializable(typeof(PublicApi.Utilities.DataResult.DataResult<UrlShortener.Core.Contracts.EnsureShortUrlResult>))]
 [JsonSourceGenerationOptions(
     JsonSerializerDefaults.Web,
     UseStringEnumConverter = true,

@@ -7,8 +7,6 @@ using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.AdminsManagement.ErrorResults;
 using snowcoreBlog.Backend.AdminsManagement.Interfaces.Repositories.Marten;
 using snowcoreBlog.Backend.AdminsManagement.Services;
-using snowcoreBlog.Backend.AdminsManagement.Core.Entities.Admin;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
 using snowcoreBlog.PublicApi.Extensions;
@@ -20,11 +18,9 @@ namespace snowcoreBlog.Backend.AdminsManagement.Endpoints.Invites;
 /// Anonymous: resolves an invite token for the acceptance page (does NOT
 /// consume the invite).
 /// </summary>
-public class ResolveAdminInviteEndpoint : EndpointWithoutRequest<ApiResponse?>
+public class ResolveAdminInviteEndpoint(IAdminInviteRepository inviteRepository) : EndpointWithoutRequest<ApiResponse?>
 {
     public required IOptions<JsonOptions> JsonOptions { get; set; }
-
-    protected IAdminInviteRepository InviteRepository { get; } = default!;
 
     public override void Configure()
     {
@@ -42,10 +38,10 @@ public class ResolveAdminInviteEndpoint : EndpointWithoutRequest<ApiResponse?>
     public override async Task HandleAsync(CancellationToken ct)
     {
         IMaybe<AdminInviteResolutionDto> result;
-        var token = Query<string?>("token");
+        var token = Query<string?>("token", isRequired: false);
         var tokenHash = string.IsNullOrEmpty(token) ? string.Empty : AdminTokenUtilities.Sha256Hex(token);
 
-        var invite = await InviteRepository.GetByTokenHashAsync(tokenHash, ct);
+        var invite = await inviteRepository.GetByTokenHashAsync(tokenHash, ct);
         if (invite is { IsUsable: true })
         {
             result = Maybe.Create(new AdminInviteResolutionDto

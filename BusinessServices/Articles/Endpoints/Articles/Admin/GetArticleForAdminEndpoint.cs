@@ -6,7 +6,7 @@ using MaybeResults;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.Articles.Core.Entities.Article;
-using snowcoreBlog.Backend.Infrastructure;
+using snowcoreBlog.Backend.Articles.Steps.Articles.Shared;
 using snowcoreBlog.Backend.Infrastructure.Utilities;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
@@ -68,6 +68,9 @@ public class GetArticleForAdminEndpoint : EndpointWithoutRequest<ApiResponse?>
             CoverImageUrl = article.CoverImageUrl,
             LatestSnapshotId = article.LatestSnapshotId,
             PublishedAt = article.PublishedAt,
+            ReviewStatus = ArticleStatusMapper.ToDto(article.ReviewStatus),
+            ReviewComment = article.ReviewComment,
+            SubmittedForReviewAt = article.SubmittedForReviewAt,
             Markdown = snapshot?.Markdown ?? string.Empty,
             Excerpt = snapshot?.Excerpt,
             MetaDescription = snapshot?.MetaDescription,

@@ -1,6 +1,5 @@
 using MinimalStepifiedSystem.Extensions;
 using snowcoreBlog.ServiceDefaults.Extensions;
-using snowcoreBlog.Backend.ApiAccessRestrictions.Extensions.Startup;
 
 namespace snowcoreBlog.Backend.ApiAccessRestrictions.Extensions.Startup;
 

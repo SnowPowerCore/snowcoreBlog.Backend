@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using MaybeResults;
 using MinimalStepifiedSystem.Interfaces;
+using snowcoreBlog.Backend.UrlShortener.Core.Entities.UrlShortener;
 using snowcoreBlog.Backend.UrlShortener.Context;
 using snowcoreBlog.Backend.UrlShortener.Delegates;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
@@ -26,6 +27,12 @@ public sealed class GenerateCodeStep : IStep<CreateShortUrlDelegate, CreateShort
 
     public Task<IMaybe<CreateShortUrlResult>> InvokeAsync(CreateShortUrlContext context, CreateShortUrlDelegate next, CancellationToken token = default)
     {
+        if (context.Mapping is not default(UrlMappingEntity))
+        {
+            // Existing mapping resolved upstream — reuse it instead of minting a new code.
+            return next(context, token);
+        }
+
         context.Code = string.IsNullOrWhiteSpace(context.Request.CustomCode)
             ? GenerateCode(7)
             : context.Request.CustomCode;

@@ -7,7 +7,6 @@ using MinimalStepifiedSystem.Attributes;
 using snowcoreBlog.Backend.Documents.Context;
 using snowcoreBlog.Backend.Documents.Delegates;
 using snowcoreBlog.Backend.Documents.Steps.Documents.Upload;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.Backend.Infrastructure.Utilities;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
@@ -23,6 +22,8 @@ namespace snowcoreBlog.Backend.Documents.Endpoints.Documents;
 /// (virus scan, OCR, thumbnailing, ...) into the <c>Steps</c> array below.
 /// Form fields: <c>file</c> (required), <c>category</c> (optional), <c>ownerId</c> (optional),
 /// any additional field is stored as document metadata.
+/// The response DTO carries a never-expiring short URL created backend-side via
+/// the UrlShortener service (<see cref="CreateDocumentShortUrlStep"/>).
 /// </summary>
 public class UploadDocumentEndpoint : EndpointWithoutRequest<ApiResponse?>
 {
@@ -39,6 +40,7 @@ public class UploadDocumentEndpoint : EndpointWithoutRequest<ApiResponse?>
         typeof(PersistDocumentContentStep),
         typeof(CreateDocumentEntityStep),
         typeof(PublishDocumentUploadedStep),
+        typeof(CreateDocumentShortUrlStep),
         typeof(BuildUploadDocumentResultStep),
     ])]
     protected UploadDocumentDelegate UploadDocument { get; } = default!;

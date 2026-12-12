@@ -8,7 +8,6 @@ using snowcoreBlog.Backend.AdminsManagement.Constants;
 using snowcoreBlog.Backend.AdminsManagement.ErrorResults;
 using snowcoreBlog.Backend.AdminsManagement.Extensions;
 using snowcoreBlog.Backend.AdminsManagement.Interfaces.Repositories.Marten;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
 using snowcoreBlog.PublicApi.Extensions;
@@ -20,11 +19,9 @@ namespace snowcoreBlog.Backend.AdminsManagement.Endpoints.Auth;
 /// Admin: returns the current admin (from the admin JWT claim, verified
 /// against the store).
 /// </summary>
-public class GetAdminMeEndpoint : EndpointWithoutRequest<ApiResponse?>
+public class GetAdminMeEndpoint(IAdminRepository adminRepository) : EndpointWithoutRequest<ApiResponse?>
 {
     public required IOptions<JsonOptions> JsonOptions { get; set; }
-
-    protected IAdminRepository AdminRepository { get; } = default!;
 
     public override void Configure()
     {
@@ -42,7 +39,7 @@ public class GetAdminMeEndpoint : EndpointWithoutRequest<ApiResponse?>
     public override async Task HandleAsync(CancellationToken ct)
     {
         IMaybe<AdminDto>? result;
-        var admin = await AdminRepository.GetByIdAsync(User.GetAdminId(), ct);
+        var admin = await adminRepository.GetByIdAsync(User.GetAdminId(), ct);
 
         if (admin is { IsActive: true })
         {

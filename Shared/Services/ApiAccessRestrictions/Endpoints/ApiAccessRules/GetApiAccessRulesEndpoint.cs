@@ -7,7 +7,6 @@ using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.ApiAccessRestrictions.Constants;
 using snowcoreBlog.Backend.ApiAccessRestrictions.Extensions;
 using snowcoreBlog.Backend.ApiAccessRestrictions.Interfaces.Repositories.Marten;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Extensions;
 using snowcoreBlog.PublicApi.Utilities.Api;

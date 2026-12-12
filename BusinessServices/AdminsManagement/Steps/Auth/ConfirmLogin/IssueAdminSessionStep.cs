@@ -16,7 +16,7 @@ public sealed class IssueAdminSessionStep(AdminTokenPairIssuer tokenIssuer)
         ConfirmAdminLoginDelegate next,
         CancellationToken token = default)
     {
-        tokenIssuer.IssueAndSetCookie(context.Admin!);
+        await tokenIssuer.IssueAndSetCookieAsync(context.Admin!, token);
 
         return Maybe.Create(context.Admin!.ToDto());
     }

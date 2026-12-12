@@ -9,7 +9,6 @@ using snowcoreBlog.Backend.UrlShortener.Delegates;
 using snowcoreBlog.Backend.UrlShortener.Steps.Resolve;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Extensions;
-using snowcoreBlog.PublicApi.Utilities.Api;
 
 namespace snowcoreBlog.Backend.UrlShortener.Endpoints.UrlShortener;
 

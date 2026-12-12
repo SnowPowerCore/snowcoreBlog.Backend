@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Routing.Constraints;
 using snowcoreBlog.Backend.Infrastructure.Extensions;
 using snowcoreBlog.Backend.UrlShortener.Options;
-using snowcoreBlog.ServiceDefaults.Extensions;
 
 namespace snowcoreBlog.Backend.UrlShortener.Extensions.Startup;
 

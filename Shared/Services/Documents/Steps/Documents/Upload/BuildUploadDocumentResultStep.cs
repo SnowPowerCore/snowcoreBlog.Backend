@@ -21,11 +21,9 @@ public sealed class BuildUploadDocumentResultStep(IOptions<DocumentsOptions> opt
             ?? throw new InvalidOperationException("Upload pipeline finished without a document record.");
 
         var dto = document.ToDto();
-        dto.DownloadUrl = BuildDownloadUrl(options.Value.PublicBaseUrl, document.Id);
+        dto.DownloadUrl = DocumentUrlBuilder.BuildDownloadUrl(options.Value.PublicBaseUrl, document.Id);
+        dto.ShortUrl = context.ShortUrl;
 
         return Task.FromResult(Maybe.Create(dto));
     }
-
-    private static string BuildDownloadUrl(string publicBaseUrl, Guid id) =>
-        $"{publicBaseUrl.TrimEnd('/')}/download/{id}";
 }

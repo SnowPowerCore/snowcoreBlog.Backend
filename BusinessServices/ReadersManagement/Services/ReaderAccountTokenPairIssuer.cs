@@ -4,9 +4,9 @@ using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.AspireYarpGateway.Core.Contracts;
 using snowcoreBlog.Backend.Shared.Core.Constants;
 using snowcoreBlog.Backend.Infrastructure;
-using snowcoreBlog.Backend.ReadersManagement.Constants;
 using snowcoreBlog.Backend.ReadersManagement.Extensions;
 using snowcoreBlog.Backend.ReadersManagement.Options;
+using snowcoreBlog.Backend.Shared.Core.Tokens;
 using snowcoreBlog.PublicApi.Utilities.DataResult;
 using StackExchange.Redis;
 
@@ -23,6 +23,7 @@ public sealed class ReaderAccountTokenPairIssuer(IHttpContextAccessor httpContex
                                                  IScopedClientFactory clientFactory,
                                                  IRequestClient<GetUserTokenPairWithPayload> requestClient,
                                                  IOptions<ReaderAccountTokenRequirementOptions> tokenReqOpts,
+                                                 TokenRevocationRegistry tokenRevocationRegistry,
                                                  IConnectionMultiplexer redis)
 {
     public async Task<(bool Success, IReadOnlyList<NoneDetail> Errors)> TryIssueAsync(
@@ -76,7 +77,13 @@ public sealed class ReaderAccountTokenPairIssuer(IHttpContextAccessor httpContex
 
         await db.StringSetAsync(refreshKey, System.Text.Json.JsonSerializer.Serialize(refreshRecord, InfrastructureSerializationContext.Default.ReaderRefreshTokenRecord), expiry: ttl);
         await db.StringSetAsync(userCurrentKey, curPair.RefreshToken, expiry: ttl);
-
+        // Track the minted access token in the revocation registry: only the
+        // random jti and non-secret metadata are stored, never token material.
+        if (!string.IsNullOrWhiteSpace(curPair.AccessTokenId))
+        {
+            await tokenRevocationRegistry.RegisterAsync(TokenKind.Reader, userId,
+                curPair.AccessTokenId, curPair.AccessTokenExpiresAt, token);
+        }
         return (true, []);
     }
 

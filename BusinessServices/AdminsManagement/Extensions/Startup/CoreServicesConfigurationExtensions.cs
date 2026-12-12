@@ -1,7 +1,9 @@
 using snowcoreBlog.ApplicationLaunch.Implementations.BackgroundServices;
 using snowcoreBlog.ApplicationLaunch.Interfaces;
 using snowcoreBlog.Backend.AdminsManagement.Interfaces.Repositories.Marten;
+using snowcoreBlog.Backend.AdminsManagement.Middleware;
 using snowcoreBlog.Backend.AdminsManagement.Options;
+using snowcoreBlog.Backend.Shared.Core.Tokens;
 using snowcoreBlog.Backend.AdminsManagement.Repositories.Marten;
 using snowcoreBlog.Backend.AdminsManagement.Services;
 using snowcoreBlog.Backend.AdminsManagement.Steps.Admins.Delete;
@@ -23,6 +25,8 @@ public static class CoreServicesConfigurationExtensions
                 ?? throw new InvalidOperationException("Admin signing key not configured"));
 
         services.AddHttpContextAccessor();
+        services.AddSingleton<TokenRevocationRegistry>();
+        services.AddScoped<AdminCookieJsonWebTokenMiddleware>();
         services.AddScoped<AdminTokenPairIssuer>();
         services.AddScoped<AdminEmailPublisher>();
 

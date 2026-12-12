@@ -4,9 +4,11 @@ using FastEndpoints;
 using MaybeResults;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.Backend.AdminsManagement.Services;
-using snowcoreBlog.Backend.Infrastructure;
+using snowcoreBlog.Backend.Shared.Core.Constants;
+using snowcoreBlog.Backend.Shared.Core.Tokens;
 using snowcoreBlog.PublicApi.Constants;
 using snowcoreBlog.PublicApi.Extensions;
 using snowcoreBlog.PublicApi.Utilities.Api;
@@ -14,14 +16,15 @@ using snowcoreBlog.PublicApi.Utilities.Api;
 namespace snowcoreBlog.Backend.AdminsManagement.Endpoints.Auth;
 
 /// <summary>
-/// Clears the admin auth cookie (stateless JWT — nothing to revoke
-/// server-side in this prototype).
+/// Signs the admin out: clears the auth cookie AND revokes the live access
+/// token via its jti (parsed from the cookie WITHOUT validating it — the
+/// gateway enforces signature/lifetime; only the identifier is needed here).
 /// </summary>
-public class AdminLogoutEndpoint : EndpointWithoutRequest<ApiResponse?>
+public class AdminLogoutEndpoint(AdminTokenPairIssuer tokenIssuer,
+                                 TokenRevocationRegistry tokenRevocationRegistry,
+                                 IHttpContextAccessor httpContextAccessor) : EndpointWithoutRequest<ApiResponse?>
 {
     public required IOptions<JsonOptions> JsonOptions { get; set; }
-
-    protected AdminTokenPairIssuer TokenIssuer { get; } = default!;
 
     public override void Configure()
     {
@@ -36,7 +39,31 @@ public class AdminLogoutEndpoint : EndpointWithoutRequest<ApiResponse?>
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        TokenIssuer.ClearCookie();
+        var request = httpContextAccessor.HttpContext?.Request;
+        if (request?.Cookies.TryGetValue(AuthCookieConstants.AdminAccessTokenCookieName, out var adminToken) == true &&
+            !string.IsNullOrWhiteSpace(adminToken))
+        {
+            try
+            {
+                var parsed = new JsonWebTokenHandler().ReadToken(adminToken) as JsonWebToken;
+                if (parsed is not default(JsonWebToken) &&
+                    parsed.TryGetPayloadValue(JwtRegisteredClaimNames.Jti, out string? tokenId) &&
+                    !string.IsNullOrWhiteSpace(tokenId))
+                {
+                    await tokenRevocationRegistry.RevokeAsync(tokenId, ct);
+                }
+            }
+            catch (ArgumentException)
+            {
+                // Not a parseable JWT (legacy cookie) — cookie clear is enough.
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // Same as above: cookie content never came from the token mint.
+            }
+        }
+
+        tokenIssuer.ClearCookie();
 
         var result = Maybe.Create(new AdminLogoutResultDto());
 

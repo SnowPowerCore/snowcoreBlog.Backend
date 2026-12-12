@@ -6,7 +6,6 @@ using MaybeResults;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.Documents.Core.Entities.Documents;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
 using snowcoreBlog.PublicApi.Extensions;
@@ -38,11 +37,11 @@ public class SearchDocumentsEndpoint : EndpointWithoutRequest<ApiResponse?>
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        var search = Query<string?>("search");
-        var category = Query<string?>("category");
-        var status = Query<int?>("status");
-        var page = Math.Max(1, Query<int?>("page") ?? 1);
-        var pageSize = Math.Clamp(Query<int?>("pageSize") ?? 25, 1, 100);
+        var search = Query<string?>("search", isRequired: false);
+        var category = Query<string?>("category", isRequired: false);
+        var status = Query<int?>("status", isRequired: false);
+        var page = Math.Max(1, Query<int?>("page", isRequired: false) ?? 1);
+        var pageSize = Math.Clamp(Query<int?>("pageSize", isRequired: false) ?? 25, 1, 100);
 
         var query = QuerySession.Query<DocumentEntity>().AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))

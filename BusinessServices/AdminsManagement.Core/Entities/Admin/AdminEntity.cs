@@ -23,4 +23,18 @@ public record AdminEntity : BaseEntity
     public DateTime InvitedAtUtc { get; init; } = DateTime.UtcNow;
 
     public bool IsActive { get; init; } = true;
+
+    public string FirstName { get; init; } = string.Empty;
+
+    public string LastName { get; init; } = string.Empty;
+
+    public string Bio { get; init; } = string.Empty;
+
+    public string PhoneNumber { get; init; } = string.Empty;
+
+    /// <summary>Documents-service document id of the avatar; Guid.Empty when unset.</summary>
+    public Guid AvatarDocumentId { get; init; }
+
+    /// <summary>UTC timestamp of the last nickname change; null while the nickname was never changed.</summary>
+    public DateTime? NickNameChangedAtUtc { get; init; }
 }

@@ -110,6 +110,8 @@ namespace snowcoreBlog.Backend.IAM;
 [JsonSerializable(typeof(MassTransit.Events.FaultEvent<Core.Contracts.CreateAdmin>))]
 [JsonSerializable(typeof(MassTransit.Fault<Core.Contracts.CreateAdmin>))]
 [JsonSerializable(typeof(PublicApi.Utilities.DataResult.DataResult<Core.Contracts.CreateAdmin>))]
+[JsonSerializable(typeof(PublicApi.Utilities.DataResult.DataResult<Core.Contracts.AdminCreationResult>))]
+[JsonSerializable(typeof(PublicApi.Utilities.DataResult.DataResult<Core.Contracts.AdminExistsValidationResult>))]
 [JsonSerializable(typeof(MassTransit.Events.FaultEvent<Core.Contracts.CreateTempUser>))]
 [JsonSerializable(typeof(MassTransit.Fault<Core.Contracts.CreateTempUser>))]
 [JsonSerializable(typeof(PublicApi.Utilities.DataResult.DataResult<Core.Contracts.CreateTempUser>))]

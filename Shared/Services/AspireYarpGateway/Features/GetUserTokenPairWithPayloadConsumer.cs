@@ -3,6 +3,7 @@ using FluentValidation;
 using MassTransit;
 using MaybeResults;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using snowcoreBlog.Backend.AspireYarpGateway.Constants;
 using snowcoreBlog.Backend.AspireYarpGateway.Core.Contracts;
 using snowcoreBlog.Backend.AspireYarpGateway.Options;
@@ -39,6 +40,10 @@ public class GetUserTokenPairWithPayloadConsumer(IValidator<GetUserTokenPairWith
         var accessTokenExpiresAt = now.AddMinutes(request.AccessTokenValidityDurationInMinutes).UtcDateTime;
         var refreshTokenExpiresAt = now.AddMinutes(request.RefreshTokenValidityDurationInMinutes).UtcDateTime;
 
+        // Random per-token identifier: the only token-derived data ever stored
+        // server-side (revocation registry) — the token itself is never kept.
+        var accessTokenId = Guid.NewGuid().ToString("N");
+
         await context.RespondAsync(new DataResult<UserTokenPairWithPayloadGenerated>(new()
         {
             AccessToken = JwtTokenCreator.CreateToken(jwt =>
@@ -49,10 +54,12 @@ public class GetUserTokenPairWithPayloadConsumer(IValidator<GetUserTokenPairWith
                 jwt.SigningAlgorithm = _currentSecuritySigningOptions.User.SigningAlgorithm;
                 jwt.KeyIsPemEncoded = _currentSecuritySigningOptions.User.KeyIsPemEncoded;
                 jwt.ExpireAt = accessTokenExpiresAt;
+                jwt.User.Claims.Add(new Claim(JwtRegisteredClaimNames.Jti, accessTokenId));
                 jwt.User.Permissions.AddRange(request.Permissions);
                 jwt.User.Roles.AddRange(request.Roles);
                 jwt.User.Claims.AddRange(request.Claims.Select(x => new Claim(x.Key, x.Value)));
             }),
+            AccessTokenId = accessTokenId,
             AccessTokenExpiresAt = accessTokenExpiresAt,
             RefreshToken = Guid.NewGuid().ToString("N"),
             RefreshTokenExpiresAt = refreshTokenExpiresAt

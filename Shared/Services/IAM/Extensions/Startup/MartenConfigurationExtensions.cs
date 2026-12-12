@@ -2,7 +2,6 @@ using Marten;
 using Marten.Services;
 using snowcoreBlog.Backend.IAM.CompiledQueries.Marten;
 using snowcoreBlog.Backend.IAM.Core.Entities;
-using snowcoreBlog.Backend.Infrastructure;
 
 namespace snowcoreBlog.Backend.IAM.Extensions.Startup;
 

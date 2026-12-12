@@ -7,7 +7,6 @@ using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.AdminsManagement.Constants;
 using snowcoreBlog.Backend.AdminsManagement.Extensions;
 using snowcoreBlog.Backend.AdminsManagement.Interfaces.Repositories.Marten;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
 using snowcoreBlog.PublicApi.Extensions;
@@ -18,11 +17,9 @@ namespace snowcoreBlog.Backend.AdminsManagement.Endpoints.Invites;
 /// <summary>
 /// Admin: lists invites (newest first).
 /// </summary>
-public class GetAdminInvitesEndpoint : EndpointWithoutRequest<ApiResponse?>
+public class GetAdminInvitesEndpoint(IAdminInviteRepository inviteRepository) : EndpointWithoutRequest<ApiResponse?>
 {
     public required IOptions<JsonOptions> JsonOptions { get; set; }
-
-    protected IAdminInviteRepository InviteRepository { get; } = default!;
 
     public override void Configure()
     {
@@ -38,7 +35,7 @@ public class GetAdminInvitesEndpoint : EndpointWithoutRequest<ApiResponse?>
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        var items = await InviteRepository.ListLatestAsync(100, ct);
+        var items = await inviteRepository.ListLatestAsync(100, ct);
 
         var result = Maybe.Create(items.Select(static i => i.ToDto()));
 

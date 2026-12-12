@@ -18,6 +18,10 @@ builder.Services.AddMartenConfiguration();
 // Redis cache
 builder.AddRedisClientConfiguration(connectionName: "cache");
 
+// MassTransit (admin review push notifications via the Push service)
+builder.Services.AddMassTransitConfiguration(
+    builder.Configuration.GetConnectionString("rabbitmq"));
+
 // Hosting options
 builder.Services.AddHostingConfiguration();
 

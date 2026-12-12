@@ -1,6 +1,5 @@
 using System.Net.Mime;
 using FastEndpoints;
-using MinimalStepifiedSystem.Extensions;
 
 namespace snowcoreBlog.Backend.UrlShortener.Extensions.Startup;
 

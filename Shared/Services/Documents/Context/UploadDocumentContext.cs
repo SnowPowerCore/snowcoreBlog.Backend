@@ -29,4 +29,7 @@ public class UploadDocumentContext(
     public string? ContentKey { get; set; }
     public bool IsDuplicate { get; set; }
     public DocumentEntity? Document { get; set; }
+
+    /// <summary>Never-expiring short URL of the document download (filled by CreateDocumentShortUrlStep).</summary>
+    public string ShortUrl { get; set; } = string.Empty;
 }

@@ -6,7 +6,7 @@ using MaybeResults;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.Articles.Core.Entities.Article;
-using snowcoreBlog.Backend.Infrastructure;
+using snowcoreBlog.Backend.Articles.Steps.Articles.Shared;
 using snowcoreBlog.Backend.Infrastructure.Utilities;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
@@ -64,17 +64,7 @@ public class DeleteArticleForAdminEndpoint : EndpointWithoutRequest<ApiResponse?
         }
         await DocumentSession.SaveChangesAsync(ct);
 
-        var result = Maybe.Create(new ArticleAdminDto
-        {
-            Id = article.Id,
-            Title = article.Title,
-            Slug = article.Slug,
-            Tags = article.Tags,
-            Category = article.Category,
-            CoverImageUrl = article.CoverImageUrl,
-            LatestSnapshotId = article.LatestSnapshotId,
-            PublishedAt = article.PublishedAt,
-        });
+        var result = Maybe.Create(ArticleStatusMapper.ToAdminDto(article));
 
         await Send.ResponseAsync(
             result.ToApiResponse(serializerOptions: JsonOptions.Value.SerializerOptions),

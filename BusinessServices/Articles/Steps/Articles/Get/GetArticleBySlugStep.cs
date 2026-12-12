@@ -1,11 +1,11 @@
 using System.Text.Json;
 using MaybeResults;
 using MinimalStepifiedSystem.Interfaces;
+using snowcoreBlog.Backend.Articles.Constants;
 using snowcoreBlog.Backend.Articles.Context;
 using snowcoreBlog.Backend.Articles.Delegates;
 using snowcoreBlog.Backend.Articles.ErrorResults;
 using snowcoreBlog.Backend.Articles.Interfaces.Repositories.Marten;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using StackExchange.Redis;
 
@@ -13,13 +13,12 @@ namespace snowcoreBlog.Backend.Articles.Steps.Articles.Get;
 
 public class GetArticleBySlugStep(IArticleRepository articleRepository, IConnectionMultiplexer redis) : IStep<GetArticleBySlugDelegate, GetArticleBySlugContext, IMaybe<ArticleDto>>
 {
-    private const string CacheKeyPrefix = "articles:slug:";
     private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(30);
 
     public async Task<IMaybe<ArticleDto>> InvokeAsync(GetArticleBySlugContext context, GetArticleBySlugDelegate next, CancellationToken token = default)
     {
         var db = redis.GetDatabase();
-        var cacheKey = CacheKeyPrefix + context.Slug;
+        var cacheKey = ArticlesCacheKeys.SlugPrefix + context.Slug;
 
         var cached = await db.StringGetAsync(cacheKey);
         if (cached.HasValue)

@@ -7,7 +7,6 @@ using FastEndpoints.OpenTelemetry.Middleware;
 using FastEndpoints.Security;
 using FastEndpoints.Swagger;
 using Microsoft.IdentityModel.Tokens;
-using snowcoreBlog.Backend.Infrastructure;
 using snowcoreBlog.Backend.Infrastructure.Extensions;
 using snowcoreBlog.Backend.Infrastructure.Processors;
 using snowcoreBlog.Backend.Infrastructure.Utilities;

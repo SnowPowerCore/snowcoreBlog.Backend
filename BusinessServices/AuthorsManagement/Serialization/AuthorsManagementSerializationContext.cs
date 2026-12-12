@@ -26,6 +26,8 @@ namespace snowcoreBlog.Backend.AuthorsManagement;
 [JsonSerializable(typeof(AspireYarpGateway.Core.Contracts.ReaderClaimsResponse))]
 [JsonSerializable(typeof(Core.Entities.Author.AuthorEntity))]
 [JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.AuthorDisplayNameAvailability))]
+[JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.AuthorProfileDto))]
+[JsonSerializable(typeof(PublicApi.BusinessObjects.Dto.UpdateAuthorDisplayNameDto))]
 [JsonSourceGenerationOptions(
     JsonSerializerDefaults.Web,
     UseStringEnumConverter = true,

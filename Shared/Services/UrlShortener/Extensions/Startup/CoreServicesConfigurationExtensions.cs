@@ -11,6 +11,7 @@ public static class CoreServicesConfigurationExtensions
     {
         // Create flow
         services.AddScoped<ValidateOriginalUrlStep>();
+        services.AddScoped<ResolveExistingMappingStep>();
         services.AddScoped<GenerateCodeStep>();
         services.AddScoped<PersistUrlMappingStep>();
         services.AddScoped<BuildCreateShortUrlResultStep>();

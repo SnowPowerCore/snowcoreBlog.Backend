@@ -6,7 +6,7 @@ using MaybeResults;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using snowcoreBlog.Backend.Articles.Core.Entities.Article;
-using snowcoreBlog.Backend.Infrastructure;
+using snowcoreBlog.Backend.Articles.Steps.Articles.Shared;
 using snowcoreBlog.Backend.Infrastructure.Utilities;
 using snowcoreBlog.PublicApi.BusinessObjects.Dto;
 using snowcoreBlog.PublicApi.Constants;
@@ -62,17 +62,7 @@ public class SetArticlePublicationEndpoint : Endpoint<SetArticlePublicationDto, 
         DocumentSession.Store(updated);
         await DocumentSession.SaveChangesAsync(ct);
 
-        var result = Maybe.Create(new ArticleAdminDto
-        {
-            Id = updated.Id,
-            Title = updated.Title,
-            Slug = updated.Slug,
-            Tags = updated.Tags,
-            Category = updated.Category,
-            CoverImageUrl = updated.CoverImageUrl,
-            LatestSnapshotId = updated.LatestSnapshotId,
-            PublishedAt = updated.PublishedAt,
-        });
+        var result = Maybe.Create(ArticleStatusMapper.ToAdminDto(updated));
 
         await Send.ResponseAsync(
             result.ToApiResponse(serializerOptions: JsonOptions.Value.SerializerOptions),

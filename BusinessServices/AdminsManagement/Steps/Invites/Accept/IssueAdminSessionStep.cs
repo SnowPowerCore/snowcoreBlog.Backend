@@ -12,13 +12,13 @@ public sealed class IssueAdminSessionStep(
     AdminTokenPairIssuer tokenIssuer)
     : IStep<AcceptAdminInviteDelegate, AcceptAdminInviteContext, IMaybe<AdminDto>>
 {
-    public Task<IMaybe<AdminDto>> InvokeAsync(
+    public async Task<IMaybe<AdminDto>> InvokeAsync(
         AcceptAdminInviteContext context,
         AcceptAdminInviteDelegate next,
         CancellationToken token = default)
     {
-        tokenIssuer.IssueAndSetCookie(context.Admin!);
+        await tokenIssuer.IssueAndSetCookieAsync(context.Admin!, token);
 
-        return Task.FromResult(Maybe.Create(context.Admin!.ToDto()));
+        return Maybe.Create(context.Admin!.ToDto());
     }
 }

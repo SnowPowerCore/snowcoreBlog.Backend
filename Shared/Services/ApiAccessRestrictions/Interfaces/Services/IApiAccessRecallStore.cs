@@ -1,5 +1,3 @@
-using snowcoreBlog.PublicApi.BusinessObjects.Dto;
-
 namespace snowcoreBlog.Backend.ApiAccessRestrictions.Interfaces.Services;
 
 public interface IApiAccessRecallStore

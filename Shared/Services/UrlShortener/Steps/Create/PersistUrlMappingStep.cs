@@ -16,6 +16,12 @@ public sealed class PersistUrlMappingStep(IUrlMappingRepository repo, IOptions<U
 
     public async Task<IMaybe<CreateShortUrlResult>> InvokeAsync(CreateShortUrlContext context, CreateShortUrlDelegate next, CancellationToken token = default)
     {
+        if (context.Mapping is not default(UrlMappingEntity))
+        {
+            // Existing mapping resolved upstream — no new row is persisted.
+            return await next(context, token);
+        }
+
         var code = context.Code ?? string.Empty;
         var req = context.Request;
 

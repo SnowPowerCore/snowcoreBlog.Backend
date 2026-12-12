@@ -28,5 +28,6 @@ public static partial class UserExtensions
 
     [MapProperty(nameof(UserCreationResult.Id), nameof(ReaderEntity.UserId))]
     [MapProperty(nameof(UserCreationResult.UserName), nameof(ReaderEntity.NickName))]
+    [MapperIgnoreTarget(nameof(ReaderEntity.NtfyTopic))]
     public static partial ReaderEntity ToEntity(this UserCreationResult userCreationResult);
 }

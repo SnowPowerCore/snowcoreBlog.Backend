@@ -1,6 +1,5 @@
 using Marten;
 using Marten.Services;
-using snowcoreBlog.Backend.Infrastructure;
 
 namespace snowcoreBlog.Backend.UrlShortener.Extensions.Startup;
 

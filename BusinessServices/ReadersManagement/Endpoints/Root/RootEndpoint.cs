@@ -1,5 +1,4 @@
 using FastEndpoints;
-using snowcoreBlog.Backend.Infrastructure;
 
 namespace snowcoreBlog.Backend.ReadersManagement.Endpoints.Root;
 

@@ -5,7 +5,7 @@ using FastEndpoints;
 using FastEndpoints.OpenTelemetry.Middleware;
 using FastEndpoints.Security;
 using FastEndpoints.Swagger;
-using snowcoreBlog.Backend.Infrastructure;
+using snowcoreBlog.Backend.AdminsManagement.Middleware;
 using snowcoreBlog.Backend.Infrastructure.Extensions;
 using snowcoreBlog.Backend.Infrastructure.Utilities;
 using snowcoreBlog.PublicApi.Extensions;
@@ -20,6 +20,7 @@ public static class FastEndpointsConfigurationExtensions
     public static IServiceCollection AddFastEndpointsConfiguration(this IServiceCollection services, string signingKey)
     {
         services.AddAuthenticationJwtBearer(s => s.SigningKey = signingKey);
+
         services.AddAuthorization()
             .AddAntiforgery()
             .AddFastEndpoints()
@@ -48,7 +49,10 @@ public static class FastEndpointsConfigurationExtensions
 
     public static WebApplication UseFastEndpointsConfiguration(this WebApplication app)
     {
-        app.UseAuthentication()
+        // Lifts the admin access-token cookie into the Authorization header
+        // BEFORE authentication — the admin portal only ships the JWT as a cookie.
+        app.UseMiddleware<AdminCookieJsonWebTokenMiddleware>()
+            .UseAuthentication()
             .UseAuthorization()
             .UseAntiforgeryFE(additionalContentTypes: [MediaTypeNames.Application.Json])
             .UseFastEndpointsDiagnosticsMiddleware()
