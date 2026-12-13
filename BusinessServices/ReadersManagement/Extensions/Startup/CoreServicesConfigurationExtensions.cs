@@ -61,6 +61,7 @@ public static class CoreServicesConfigurationExtensions
         // Shared JWT pair issuance (passkey + one-time code + external providers)
         services.AddScoped<ReaderAccountTokenPairIssuer>();
         services.AddScoped<ExternalReaderAccountSignInService>();
+        services.AddScoped<ReaderPushPublisher>();
         services.AddScoped<Steps.Tokens.ResolveRefreshTokenStep>();
         services.AddScoped<Steps.Tokens.UseRefreshTokenLockStep>();
         services.AddScoped<Steps.Tokens.ValidateRefreshTokenRecordStep>();
